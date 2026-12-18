@@ -1,6 +1,7 @@
 # Env (root & shared)
 .env
 .env.production
+.env.*.local
 
 # Logs
 *.log

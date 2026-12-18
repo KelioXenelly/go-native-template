@@ -1,21 +1,24 @@
 package handlers
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"time"
 
 	"app/internal/config"
+	"app/internal/database"
 )
 
-// HealthHandler exposes service liveness endpoints.
+// HealthHandler exposes service health endpoints.
 type HealthHandler struct {
 	cfg config.Config
+	db  *sql.DB
 }
 
 // NewHealthHandler creates a HealthHandler.
-func NewHealthHandler(cfg config.Config) *HealthHandler {
-	return &HealthHandler{cfg: cfg}
+func NewHealthHandler(cfg config.Config, db *sql.DB) *HealthHandler {
+	return &HealthHandler{cfg: cfg, db: db}
 }
 
 type healthResponse struct {
@@ -23,16 +26,28 @@ type healthResponse struct {
 	App       string    `json:"app"`
 	Version   string    `json:"version"`
 	Env       string    `json:"env"`
+	Database  string    `json:"database"`
 	Timestamp time.Time `json:"timestamp"`
 }
 
-// Health reports that the service is up.
+// Health reports service readiness including PostgreSQL connectivity.
 func (h *HealthHandler) Health(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, healthResponse{
-		Status:    "ok",
+	statusCode := http.StatusOK
+	statusText := "ok"
+	dbStatus := "up"
+
+	if err := database.Ping(r.Context(), h.db); err != nil {
+		statusCode = http.StatusServiceUnavailable
+		statusText = "degraded"
+		dbStatus = "down"
+	}
+
+	writeJSON(w, statusCode, healthResponse{
+		Status:    statusText,
 		App:       h.cfg.AppName,
 		Version:   h.cfg.Version,
 		Env:       h.cfg.Env,
+		Database:  dbStatus,
 		Timestamp: time.Now().UTC(),
 	})
 }

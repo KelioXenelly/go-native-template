@@ -14,6 +14,7 @@ coverage.out
 # Env (development/testing boleh di-track, production jangan)
 .env
 .env.production
+.env.*.local
 
 # Air
 build-errors.log

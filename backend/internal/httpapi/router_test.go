@@ -21,19 +21,19 @@ func newTestRouter() http.Handler {
 		CORSAllowedOrigins: []string{"*"},
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	return NewRouter(cfg, logger)
+	return NewRouter(cfg, logger, nil)
 }
 
-func TestHealth(t *testing.T) {
+func TestHealthWithoutDB(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()
 
 	newTestRouter().ServeHTTP(rec, req)
 
-	if rec.Code != http.StatusOK {
-		t.Fatalf("expected status 200, got %d", rec.Code)
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("expected status 503, got %d", rec.Code)
 	}
-	if !strings.Contains(rec.Body.String(), `"status":"ok"`) {
+	if !strings.Contains(rec.Body.String(), `"database":"down"`) {
 		t.Fatalf("unexpected body: %s", rec.Body.String())
 	}
 }

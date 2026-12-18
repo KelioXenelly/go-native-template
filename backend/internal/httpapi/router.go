@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"database/sql"
 	"log/slog"
 	"net/http"
 
@@ -10,10 +11,10 @@ import (
 )
 
 // NewRouter builds the HTTP router with all routes and middleware attached.
-func NewRouter(cfg config.Config, logger *slog.Logger) http.Handler {
+func NewRouter(cfg config.Config, logger *slog.Logger, db *sql.DB) http.Handler {
 	mux := http.NewServeMux()
 
-	health := handlers.NewHealthHandler(cfg)
+	health := handlers.NewHealthHandler(cfg, db)
 	mux.HandleFunc("GET /health", health.Health)
 	mux.HandleFunc("GET /api/v1", health.Index)
 

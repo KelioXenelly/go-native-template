@@ -52,7 +52,7 @@ jobs:
   # Integration Tests (Template - aktifkan saat sudah menambahkan PostgreSQL)
   # Prasyarat sebelum mengaktifkan:
   #   1. Tambahkan target `migrate-up` & `test-integration` di backend/Makefile
-  #   2. Pastikan server membaca APP_PORT=0307 (atau sesuaikan URL health check)
+  #   2. Pastikan server membaca APP_PORT=8080 (atau sesuaikan URL health check)
   # ============================================================================
   # integration-tests:
   #   name: Run Integration Tests
@@ -105,7 +105,7 @@ jobs:
   #     - name: Start Golang Server
   #       env:
   #         APP_ENV: testing
-  #         APP_PORT: "0307"
+  #         APP_PORT: "8080"
   #         DB_HOST: "localhost"
   #         DB_PORT: "5432"
   #         DB_USER: "postgres"
@@ -115,7 +115,7 @@ jobs:
   #         make run > server.log 2>&1 &
   #         SERVER_PID=$!
   #         timeout=30
-  #         until curl -sf http://localhost:0307/health > /dev/null 2>&1; do
+  #         until curl -sf http://localhost:8080/health > /dev/null 2>&1; do
   #           if ! kill -0 $SERVER_PID 2>/dev/null; then
   #             echo "Server crashed. Logs:"
   #             cat server.log
@@ -132,6 +132,6 @@ jobs:
   #
   #     - name: Run Integration Tests
   #       env:
-  #         TEST_BASE_URL: "http://localhost:0307"
+  #         TEST_BASE_URL: "http://localhost:8080"
   #         TEST_DB_URL: "postgres://postgres:password123@localhost:5432/app_test?sslmode=disable"
   #       run: make test-integration
