@@ -21,7 +21,7 @@ func NewRouter(cfg config.Config, logger *slog.Logger) http.Handler {
 	//   items.Register(mux, deps)
 
 	var h http.Handler = mux
-	h = middleware.CORS(h)
+	h = middleware.CORS(cfg.CORSAllowedOrigins, h)
 	h = middleware.Recover(logger, h)
 	h = middleware.Logger(logger, h)
 

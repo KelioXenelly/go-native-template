@@ -47,23 +47,25 @@ func LoadEnv() error {
 
 // Config holds runtime configuration loaded from environment variables.
 type Config struct {
-	AppName  string
-	Version  string
-	Env      string
-	Port     string
-	BaseURL  string
-	LogLevel slog.Level
+	AppName            string
+	Version            string
+	Env                string
+	Port               string
+	BaseURL            string
+	CORSAllowedOrigins []string
+	LogLevel           slog.Level
 }
 
 // Load reads configuration from the environment and applies sane defaults.
 func Load() Config {
 	return Config{
-		AppName:  getEnv("APP_NAME", "app"),
-		Version:  getEnv("APP_VERSION", "0.1.0"),
-		Env:      getEnv("APP_ENV", defaultEnv),
-		Port:     getEnv("APP_PORT", defaultPort),
-		BaseURL:  getEnv("APP_BASE_URL", "http://localhost:"+defaultPort),
-		LogLevel: parseLogLevel(getEnv("LOG_LEVEL", "info")),
+		AppName:            getEnv("APP_NAME", "app"),
+		Version:            getEnv("APP_VERSION", "0.1.0"),
+		Env:                getEnv("APP_ENV", defaultEnv),
+		Port:               getEnv("APP_PORT", defaultPort),
+		BaseURL:            getEnv("APP_BASE_URL", "http://localhost:"+defaultPort),
+		CORSAllowedOrigins: parseCSV(getEnv("CORS_ALLOWED_ORIGINS", "*")),
+		LogLevel:           parseLogLevel(getEnv("LOG_LEVEL", "info")),
 	}
 }
 
@@ -82,6 +84,20 @@ func getEnv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func parseCSV(v string) []string {
+	parts := strings.Split(v, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	if len(out) == 0 {
+		return []string{"*"}
+	}
+	return out
 }
 
 func parseLogLevel(v string) slog.Level {

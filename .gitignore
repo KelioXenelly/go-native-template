@@ -1,24 +1,9 @@
-# Binaries
-/bin/
-/tmp/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-
-# Test output
-*.test
-coverage.out
-
-# Env (development/testing boleh di-track, production jangan)
+# Env (root & shared)
 .env
 .env.production
 
-# Air
-build-errors.log
+# Logs
 *.log
-*.pid
 
 # IDE
 .idea/
