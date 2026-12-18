@@ -1,0 +1,30 @@
+# Binaries
+/bin/
+/tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test output
+*.test
+coverage.out
+
+# Env (development/testing boleh di-track, production jangan)
+.env
+.env.production
+
+# Air
+build-errors.log
+*.log
+*.pid
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
